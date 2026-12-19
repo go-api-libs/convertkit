@@ -1,0 +1,12 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "ConvertKit API",
+    "description": "An account's subscribers and their tags, and its broadcasts: create and schedule one, or change it.",
+    "version": "0.0.1"
+  },
+  "externalDocs": {
+    "description": "API documentation",
+    "url": "https://developers.kit.com/v3"
+  }
+}
