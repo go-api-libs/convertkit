@@ -5,6 +5,559 @@
     "description": "An account's subscribers and their tags, and its broadcasts: create and schedule one, or change it.",
     "version": "0.0.1"
   },
+  "servers": [
+    {
+      "url": "https://api.convertkit.com/v3"
+    }
+  ],
+  "paths": {
+    "/subscribers": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/page"
+        }
+      ],
+      "get": {
+        "summary": "List subscribers",
+        "description": "Returns a page of the account's subscribers, 50 at most, newest first.",
+        "operationId": "listSubscribers",
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/SubscribersPage"
+          },
+          "422": {
+            "$ref": "#/components/responses/BadData"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalServerError"
+          }
+        }
+      }
+    },
+    "/subscribers/{subscriber_id}/tags": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/subscriber_id"
+        }
+      ],
+      "get": {
+        "summary": "List tags for a subscriber",
+        "description": "Returns every tag of a subscriber.",
+        "operationId": "listSubscriberTags",
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/SubscriberTags"
+          },
+          "422": {
+            "$ref": "#/components/responses/BadData"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalServerError"
+          }
+        }
+      }
+    },
+    "/broadcasts": {
+      "post": {
+        "summary": "Create a broadcast",
+        "description": "Creates a broadcast: a draft without send_at, or scheduled for send_at. Unless the attributes say otherwise, it is sent from the account's default address in its default email template.",
+        "operationId": "createBroadcast",
+        "requestBody": {
+          "$ref": "#/components/requestBodies/CreateBroadcast"
+        },
+        "responses": {
+          "201": {
+            "$ref": "#/components/responses/Broadcast"
+          },
+          "422": {
+            "$ref": "#/components/responses/BadData"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalServerError"
+          }
+        }
+      }
+    },
+    "/broadcasts/{broadcast_id}": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/broadcast_id"
+        }
+      ],
+      "put": {
+        "summary": "Update a broadcast",
+        "description": "Changes a broadcast's attributes. One that is sending or sent cannot be changed.",
+        "operationId": "updateBroadcast",
+        "requestBody": {
+          "$ref": "#/components/requestBodies/UpdateBroadcast"
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/Broadcast"
+          },
+          "422": {
+            "$ref": "#/components/responses/BadData"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalServerError"
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "Broadcast": {
+        "description": "A broadcast of the account.",
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "example": 1
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "example": "2020-02-14T00:00:00.000Z"
+          },
+          "subject": {
+            "type": "string",
+            "example": "Weekly Update (04/26)"
+          },
+          "description": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "example": "Paid member newsletter for 04/26"
+          },
+          "content": {
+            "type": "string",
+            "example": "<p>Your content here</p>"
+          },
+          "public": {
+            "type": "boolean",
+            "example": false
+          },
+          "published_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time",
+            "example": null
+          },
+          "send_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time",
+            "example": null
+          },
+          "thumbnail_alt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "example": null
+          },
+          "thumbnail_url": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "example": null
+          },
+          "email_address": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "email",
+            "example": "default@example.com"
+          },
+          "email_layout_template": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "example": "Text Only"
+          }
+        },
+        "required": [
+          "id",
+          "created_at",
+          "subject",
+          "content",
+          "public"
+        ]
+      },
+      "BroadcastAttributes": {
+        "description": "What a broadcast is and when it is sent.",
+        "type": "object",
+        "properties": {
+          "subject": {
+            "description": "The email's subject.",
+            "type": "string",
+            "example": "Weekly Update (04/26)"
+          },
+          "content": {
+            "description": "The email's HTML.",
+            "type": "string",
+            "example": "<p>Your content here</p>"
+          },
+          "description": {
+            "description": "A description for the account only.",
+            "type": "string",
+            "example": "Paid member newsletter for 04/26"
+          },
+          "email_address": {
+            "description": "The address it is sent from; the account's default where it is left out.",
+            "type": "string",
+            "format": "email",
+            "example": "default@example.com"
+          },
+          "email_layout_template": {
+            "description": "The name of the email template; the account's default where it is left out.",
+            "type": "string",
+            "example": "Text Only"
+          },
+          "send_at": {
+            "description": "When it is sent; a draft where it is left out.",
+            "type": "string",
+            "format": "date-time",
+            "example": "2020-02-15T09:00:00Z"
+          },
+          "public": {
+            "description": "Whether it is also a public post.",
+            "type": "boolean",
+            "example": false
+          },
+          "published_at": {
+            "description": "When a public post was published.",
+            "type": "string",
+            "format": "date-time",
+            "example": "2020-02-15T09:00:00Z"
+          },
+          "thumbnail_url": {
+            "description": "The image of a public post.",
+            "type": "string",
+            "format": "uri",
+            "example": "https://example.com/thumbnail.png"
+          },
+          "thumbnail_alt": {
+            "description": "The alternative text of a public post's image.",
+            "type": "string",
+            "example": "A thumbnail"
+          }
+        }
+      },
+      "BroadcastResponse": {
+        "description": "A broadcast.",
+        "type": "object",
+        "properties": {
+          "broadcast": {
+            "$ref": "#/components/schemas/Broadcast"
+          }
+        },
+        "required": [
+          "broadcast"
+        ]
+      },
+      "Error": {
+        "description": "Why ConvertKit refused.",
+        "type": "object",
+        "properties": {
+          "error": {
+            "type": "string",
+            "example": "Authorization Failed"
+          },
+          "message": {
+            "type": "string",
+            "example": "API Key not present"
+          }
+        },
+        "required": [
+          "error",
+          "message"
+        ]
+      },
+      "Subscriber": {
+        "description": "A subscriber of the account.",
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "example": 1
+          },
+          "first_name": {
+            "description": "The subscriber's first name, null where it is not known.",
+            "type": [
+              "string",
+              "null"
+            ],
+            "example": "Jon"
+          },
+          "email_address": {
+            "type": "string",
+            "format": "email",
+            "example": "jonsnow@example.com"
+          },
+          "state": {
+            "description": "Whether the subscriber gets emails: active, or else as cancelled, bounced or complained.",
+            "type": "string",
+            "example": "active"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "example": "2016-02-28T08:07:00Z"
+          },
+          "fields": {
+            "description": "The subscriber's custom fields, by their keys.",
+            "type": "object",
+            "additionalProperties": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "example": {
+              "last_name": "Snow"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "first_name",
+          "email_address",
+          "state",
+          "created_at",
+          "fields"
+        ]
+      },
+      "SubscriberTags": {
+        "description": "A subscriber's tags.",
+        "type": "object",
+        "properties": {
+          "tags": {
+            "$ref": "#/components/schemas/Tags"
+          }
+        },
+        "required": [
+          "tags"
+        ]
+      },
+      "Subscribers": {
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/Subscriber"
+        }
+      },
+      "SubscribersPage": {
+        "description": "A page of subscribers.",
+        "type": "object",
+        "properties": {
+          "total_subscribers": {
+            "description": "How many subscribers there are on all pages.",
+            "type": "integer",
+            "example": 1
+          },
+          "page": {
+            "type": "integer",
+            "example": 1
+          },
+          "total_pages": {
+            "type": "integer",
+            "example": 1
+          },
+          "subscribers": {
+            "$ref": "#/components/schemas/Subscribers"
+          }
+        },
+        "required": [
+          "total_subscribers",
+          "page",
+          "total_pages",
+          "subscribers"
+        ]
+      },
+      "Tag": {
+        "description": "A tag of a subscriber.",
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "example": 1
+          },
+          "name": {
+            "type": "string",
+            "example": "Email Newsletter"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "example": "2016-06-09T17:54:22Z"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "created_at"
+        ]
+      },
+      "Tags": {
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/Tag"
+        }
+      }
+    },
+    "responses": {
+      "BadData": {
+        "description": "A field holds bad data, or one that is required is missing.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "Broadcast": {
+        "description": "The broadcast.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/BroadcastResponse"
+            }
+          }
+        }
+      },
+      "InternalServerError": {
+        "description": "ConvertKit failed.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "RateLimited": {
+        "description": "More than 120 requests in 60 seconds.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "SubscriberTags": {
+        "description": "The subscriber's tags.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/SubscriberTags"
+            }
+          }
+        }
+      },
+      "SubscribersPage": {
+        "description": "A page of subscribers.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/SubscribersPage"
+            }
+          }
+        }
+      }
+    },
+    "parameters": {
+      "broadcast_id": {
+        "name": "broadcast_id",
+        "in": "path",
+        "description": "The broadcast's ID.",
+        "required": true,
+        "schema": {
+          "type": "integer",
+          "example": 1
+        }
+      },
+      "page": {
+        "name": "page",
+        "in": "query",
+        "description": "The page of results, from 1.",
+        "schema": {
+          "type": "integer",
+          "example": 1
+        }
+      },
+      "subscriber_id": {
+        "name": "subscriber_id",
+        "in": "path",
+        "description": "The subscriber's ID.",
+        "required": true,
+        "schema": {
+          "type": "integer",
+          "example": 1
+        }
+      }
+    },
+    "requestBodies": {
+      "CreateBroadcast": {
+        "description": "A broadcast's attributes; one left out keeps its value, or the account's default.",
+        "required": true,
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/BroadcastAttributes"
+            }
+          }
+        }
+      },
+      "UpdateBroadcast": {
+        "description": "A broadcast's attributes; one left out keeps its value, or the account's default.",
+        "required": true,
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/BroadcastAttributes"
+            }
+          }
+        }
+      }
+    },
+    "securitySchemes": {
+      "api_secret": {
+        "type": "apiKey",
+        "description": "The account's API secret, from its settings; it works for every call that takes the API key too.",
+        "name": "api_secret",
+        "in": "query",
+        "x-env-name": "CONVERTKIT_API_SECRET"
+      }
+    }
+  },
+  "security": [
+    {
+      "api_secret": []
+    }
+  ],
   "externalDocs": {
     "description": "API documentation",
     "url": "https://developers.kit.com/v3"
