@@ -60,8 +60,8 @@ rest of the family before generating anything:
   the generated one by the path `go.mod` gives it.
   Its generated tests call every operation it can through the server, with a
   sample of each parameter: against `UnimplementedService`, which must answer
-  501, and against a fake answering each with a value of its success, which the
-  server encodes and the client decodes. They send each parameter the server
+  501, and against a fake answering each whose specification documents a success
+  with a value of it, which the server encodes and the client decodes. They send each parameter the server
   parses a value it cannot read, which it must refuse with 400, and check how it
   writes an error: a `server.Reply` as it is, a `server.Error` with its code,
   and any other as 500. Routes an `http.ServeMux` refuses together, each with a
@@ -160,6 +160,11 @@ How the specification maps onto Go:
   locating it in the input; an unknown member wraps `json.ErrUnknownName`. A case
   that could be supported but has no real example yet, such as an `allOf` of two
   unions, is generated with methods that return an "unimplemented" error.
+- **Enums** — a request body cannot hold a value an `enum` does not list: the
+  client fails before sending it, with an error that wraps
+  `api.ErrUnknownEnumValue` and locates the value in the body. A response may
+  hold one, which decodes, so that a value an API adds still reaches the caller;
+  debug mode records it.
 - **Debug mode** — with `-debug`, a client given `WithDebug` records each
   response it fails to decode to `api/interactions.json`, or `WithDebugFile`'s
   path, for `openapi-enrich` to learn from: masked, right away, and once,
@@ -276,7 +281,8 @@ How the specification maps onto Go:
   recording holds it. A scheme replaces an `X-Api-Key` header parameter. The
   scheme's `x-env-name` names the variable instead, and its `x-default` is a key
   the client sends where neither gives one, for a key that is no secret, such as
-  LeetCode's CSRF token for a call without a session.
+  LeetCode's CSRF token for a call without a session. Its `x-prefix` is written
+  before the key in its header, as GetResponse's `X-Auth-Token: api-key …`.
   Of several `apiKey` schemes, the one every requirement of `security` lists
   is the API key, and each other is an optional key, such as LeetCode's session
   cookie: read from `{TITLE}_{SCHEME}` or its `x-env-name`, or given with

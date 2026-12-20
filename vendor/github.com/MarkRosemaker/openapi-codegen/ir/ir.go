@@ -15,10 +15,12 @@ type Document struct {
 	// If enabled, debug mode will record responses that failed to unmarshal.
 	Debug bool `json:"debug,omitzero"`
 	// enums tells what each type holds of an enum, see [Document.UnknownEnum].
-	enums       *enums
-	Title       string `json:"title,omitzero"`
-	Production  bool   `json:"production,omitzero"`
-	PackageName string `json:"packageName,omitzero"`
+	enums *enums
+	// RequestEnums are the enum types a request body may hold, each checked before a request is sent.
+	RequestEnums []string `json:"requestEnums,omitempty"`
+	Title        string   `json:"title,omitzero"`
+	Production   bool     `json:"production,omitzero"`
+	PackageName  string   `json:"packageName,omitzero"`
 	// ImportPath is the generated package's import path, which the package <package>test of a fake imports.
 	ImportPath string   `json:"-"`
 	BaseURL    URLParts `json:"baseURL,omitzero"`
@@ -841,6 +843,8 @@ type APIKey struct {
 	// x-default says: a key that is no secret, such as LeetCode's CSRF token for a call without a session, so a
 	// caller need not set one.
 	Default string `json:"default,omitzero"`
+	// Prefix is written before the key in its header, as the scheme's x-prefix says, as GetResponse's "api-key ".
+	Prefix string `json:"prefix,omitzero"`
 	// Field is an optional key's client field, as session, and Option the [ClientOption] that sets it, as WithSession.
 	Field  string `json:"field,omitzero"`
 	Option string `json:"option,omitzero"`
@@ -883,6 +887,11 @@ func (doc Document) HasScoped() bool {
 // HasReadOnly reports whether a type has fields a request leaves out.
 func (doc Document) HasReadOnly() bool {
 	return slices.ContainsFunc(doc.Schemas, func(s Schema) bool { return len(s.ReadOnly) > 0 })
+}
+
+// EncodesRequests reports whether a request body is encoded with options of its own, see jsonOptsRequest.
+func (doc Document) EncodesRequests() bool {
+	return doc.HasReadOnly() || len(doc.RequestEnums) > 0
 }
 
 // HasWriteOnly reports whether a type has fields a response leaves out.

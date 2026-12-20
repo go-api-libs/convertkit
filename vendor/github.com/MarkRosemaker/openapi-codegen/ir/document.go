@@ -143,6 +143,7 @@ func FromDocument(doc *openapi.Document, packageName, userAgent string, producti
 		UserAgent:      userAgent,
 		UserAgentParam: userAgentParam,
 		Schemas:        schemas,
+		RequestEnums:   requestEnums(schemas, operations),
 		Operations:     operations,
 		Answers:        answers,
 		GlobalParams:   globalParams,
@@ -260,7 +261,7 @@ func fromSecurity(schemes openapi.SecuritySchemes, security openapi.SecurityRequ
 			// the scheme's own name for its variable, where the title's would mislead, as LEET_CODE_API_KEY for a CSRF token
 			keys[name] = APIKey{
 				In: string(v.In), Name: v.Name, Default: extString(v.Extensions, "x-default"),
-				EnvName: extString(v.Extensions, "x-env-name"),
+				EnvName: extString(v.Extensions, "x-env-name"), Prefix: extString(v.Extensions, "x-prefix"),
 			}
 
 			continue
