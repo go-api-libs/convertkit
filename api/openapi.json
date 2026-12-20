@@ -20,10 +20,10 @@
       "get": {
         "summary": "List subscribers",
         "description": "Returns a page of the account's subscribers, 50 at most, newest first.",
-        "operationId": "ListSubscribers",
+        "operationId": "listSubscribers",
         "responses": {
           "200": {
-            "$ref": "#/components/responses/ListSubscribersOk"
+            "$ref": "#/components/responses/SubscribersPage"
           },
           "422": {
             "$ref": "#/components/responses/BadData"
@@ -46,10 +46,10 @@
       "get": {
         "summary": "List tags for a subscriber",
         "description": "Returns every tag of a subscriber.",
-        "operationId": "ListSubscriberTags",
+        "operationId": "listSubscriberTags",
         "responses": {
           "200": {
-            "$ref": "#/components/responses/ListSubscriberTagsOk"
+            "$ref": "#/components/responses/SubscriberTags"
           },
           "422": {
             "$ref": "#/components/responses/BadData"
@@ -67,13 +67,13 @@
       "post": {
         "summary": "Create a broadcast",
         "description": "Creates a broadcast: a draft without send_at, or scheduled for send_at. Unless the attributes say otherwise, it is sent from the account's default address in its default email template.",
-        "operationId": "CreateBroadcast",
+        "operationId": "createBroadcast",
         "requestBody": {
           "$ref": "#/components/requestBodies/CreateBroadcast"
         },
         "responses": {
           "201": {
-            "$ref": "#/components/responses/BroadcastOk"
+            "$ref": "#/components/responses/Broadcast"
           },
           "422": {
             "$ref": "#/components/responses/BadData"
@@ -96,13 +96,13 @@
       "put": {
         "summary": "Update a broadcast",
         "description": "Changes a broadcast's attributes. One that is sending or sent cannot be changed.",
-        "operationId": "UpdateBroadcast",
+        "operationId": "updateBroadcast",
         "requestBody": {
           "$ref": "#/components/requestBodies/UpdateBroadcast"
         },
         "responses": {
           "200": {
-            "$ref": "#/components/responses/BroadcastOk"
+            "$ref": "#/components/responses/Broadcast"
           },
           "422": {
             "$ref": "#/components/responses/BadData"
@@ -437,7 +437,7 @@
           }
         }
       },
-      "BroadcastOk": {
+      "Broadcast": {
         "description": "The broadcast.",
         "content": {
           "application/json": {
@@ -457,7 +457,17 @@
           }
         }
       },
-      "ListSubscriberTagsOk": {
+      "RateLimited": {
+        "description": "More than 120 requests in 60 seconds.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "SubscriberTags": {
         "description": "The subscriber's tags.",
         "content": {
           "application/json": {
@@ -467,22 +477,12 @@
           }
         }
       },
-      "ListSubscribersOk": {
+      "SubscribersPage": {
         "description": "A page of subscribers.",
         "content": {
           "application/json": {
             "schema": {
               "$ref": "#/components/schemas/SubscribersPage"
-            }
-          }
-        }
-      },
-      "RateLimited": {
-        "description": "More than 120 requests in 60 seconds.",
-        "content": {
-          "application/json": {
-            "schema": {
-              "$ref": "#/components/schemas/Error"
             }
           }
         }
