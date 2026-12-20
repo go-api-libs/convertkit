@@ -50,7 +50,9 @@ rest of the family before generating anything:
 - **server** — `http.Handler`-based server scaffold. Once a status is sent, a body
   that cannot be written, as when the client has left, is logged and the status stands.
   An operation that returns a `server.Reply` answers with its status and body as
-  they are, as a fake of another API answers with that API's own error.
+  they are, as a fake of another API answers with that API's own error. The
+  service is handed the path, query and header parameters as the client sends
+  them; one that cannot be read is refused with 400.
 - **fake** — with `-fake`, a fake of the API for tests, so that code calling it is
   tested without mocking the client: `UnimplementedService` answers every
   operation with 501, and a fake embeds it and implements only what a test calls.
@@ -62,7 +64,7 @@ rest of the family before generating anything:
   sample of each parameter: against `UnimplementedService`, which must answer
   501, and against a fake answering each whose specification documents a success
   with a value of it, which the server encodes and the client decodes. They send each parameter the server
-  parses a value it cannot read, which it must refuse with 400, and check how it
+  parses, in the path, the query or a header, a value it cannot read, which it must refuse with 400, and check how it
   writes an error: a `server.Reply` as it is, a `server.Error` with its code,
   and any other as 500. Routes an `http.ServeMux` refuses together, each with a
   literal where the other has a parameter, and every route sharing a path with
@@ -100,8 +102,8 @@ rest of the family before generating anything:
   problem's `detail`). Unless a listener cancels it, the page shows it, until dismissed, with
   [webapp](https://github.com/MarkRosemaker/webapp)'s `Webapp.toast`, where it has that.
 
-Identifiers are sanitized into valid, idiomatic Go: leading digits are spelled out,
-punctuation only separates words (`S-3` → `S3`, `$ref` → `Ref`), acronyms are
+Identifiers, parameters' included, are sanitized into valid, idiomatic Go: leading digits are spelled out,
+punctuation only separates words (`S-3` → `S3`, `$ref` → `Ref`, `query[email]` → `QueryEmail`), acronyms are
 preserved, and names that would collide with the `error` interface or a Go keyword
 are renamed. A value with nothing left is named by its code points (`*` →
 `U002A`), an empty one `Empty`, and an enum member or field another already holds
@@ -283,10 +285,13 @@ How the specification maps onto Go:
   the client sends where neither gives one, for a key that is no secret, such as
   LeetCode's CSRF token for a call without a session. Its `x-prefix` is written
   before the key in its header, as GetResponse's `X-Auth-Token: api-key …`.
-  Of several `apiKey` schemes, the one every requirement of `security` lists
-  is the API key, and each other is an optional key, such as LeetCode's session
-  cookie: read from `{TITLE}_{SCHEME}` or its `x-env-name`, or given with
-  `With{Scheme}`, and sent beside the API key only where it is set. Its replay
+  Of several `apiKey` schemes, the first by name that every requirement of
+  `security` lists is the API key, and each other is a key of its own: read
+  from `{TITLE}_{SCHEME}` or its `x-env-name`, or given with `With{Scheme}`.
+  The requirements are alternatives, and each needs every scheme it lists, so a
+  key every requirement lists too is required, as Geniuslink's secret beside
+  its key: `NewClient` fails without it. Any other is optional, as LeetCode's
+  session cookie, and sent beside the API key only where it is set; its replay
   tests clear its variable, so they send it as the recordings did: not at all.
   A required `X-Api-User` header parameter, the user a key belongs to, as for
   Habitica, is read from `{TITLE}_USER_ID`, or the variable its `x-env-name`

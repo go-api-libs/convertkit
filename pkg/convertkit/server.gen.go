@@ -178,7 +178,7 @@ func RegisterService(svc Service, mux *http.ServeMux, pathPrefix string) {
 	}
 }
 
-// parseListSubscribersArgs reads the path and query parameters of ListSubscribers from req.
+// parseListSubscribersArgs reads the parameters of ListSubscribers from req.
 func parseListSubscribersArgs(req *http.Request) (params ListSubscribersParams, err error) {
 	query := req.URL.Query()
 
@@ -193,7 +193,7 @@ func parseListSubscribersArgs(req *http.Request) (params ListSubscribersParams, 
 	return params, nil
 }
 
-// parseListSubscriberTagsArgs reads the path and query parameters of ListSubscriberTags from req.
+// parseListSubscriberTagsArgs reads the parameters of ListSubscriberTags from req.
 func parseListSubscriberTagsArgs(req *http.Request) (subscriberID int, err error) {
 	{
 		v, err := strconv.Atoi(req.PathValue("subscriber_id"))
@@ -207,7 +207,7 @@ func parseListSubscriberTagsArgs(req *http.Request) (subscriberID int, err error
 	return subscriberID, nil
 }
 
-// parseUpdateBroadcastArgs reads the path and query parameters of UpdateBroadcast from req.
+// parseUpdateBroadcastArgs reads the parameters of UpdateBroadcast from req.
 func parseUpdateBroadcastArgs(req *http.Request) (broadcastID int, err error) {
 	{
 		v, err := strconv.Atoi(req.PathValue("broadcast_id"))
