@@ -10,7 +10,6 @@ import (
 	"encoding/json/v2"
 	"errors"
 	"fmt"
-	"io"
 	"net/http"
 	"net/url"
 	"os"
@@ -19,6 +18,7 @@ import (
 
 	"github.com/MarkRosemaker/cassette"
 	"github.com/go-api-libs/api"
+	"github.com/go-api-libs/api/send"
 )
 
 const defaultUserAgent = "ConvertKit API"
@@ -274,24 +274,21 @@ func (c *Client) CreateBroadcast(ctx context.Context, body BroadcastAttributes) 
 		u.RawQuery += "api_secret=" + url.QueryEscape(c.apiKey)
 	}
 
-	pr, pw := io.Pipe()
 	req := (&http.Request{
 		Header: http.Header{
 			"User-Agent":   []string{c.userAgent},
 			"Content-Type": []string{"application/json"},
 		},
-		Host:          u.Host,
-		Method:        http.MethodPost,
-		Proto:         "HTTP/1.1",
-		ProtoMajor:    1,
-		ProtoMinor:    1,
-		URL:           u,
-		Body:          pr,
-		ContentLength: -1,
+		Host:       u.Host,
+		Method:     http.MethodPost,
+		Proto:      "HTTP/1.1",
+		ProtoMajor: 1,
+		ProtoMinor: 1,
+		URL:        u,
 	}).WithContext(ctx)
 
-	go func() { pw.CloseWithError(json.MarshalWrite(pw, body, jsonOpts)) }()
-	defer pr.Close()
+	send.JSON(req, body, jsonOpts)
+	defer req.Body.Close()
 
 	rsp, ia, err := c.do(req)
 	if err != nil {
@@ -350,24 +347,21 @@ func (c *Client) UpdateBroadcast(ctx context.Context, broadcastID int, body Broa
 		u.RawQuery += "api_secret=" + url.QueryEscape(c.apiKey)
 	}
 
-	pr, pw := io.Pipe()
 	req := (&http.Request{
 		Header: http.Header{
 			"User-Agent":   []string{c.userAgent},
 			"Content-Type": []string{"application/json"},
 		},
-		Host:          u.Host,
-		Method:        http.MethodPut,
-		Proto:         "HTTP/1.1",
-		ProtoMajor:    1,
-		ProtoMinor:    1,
-		URL:           u,
-		Body:          pr,
-		ContentLength: -1,
+		Host:       u.Host,
+		Method:     http.MethodPut,
+		Proto:      "HTTP/1.1",
+		ProtoMajor: 1,
+		ProtoMinor: 1,
+		URL:        u,
 	}).WithContext(ctx)
 
-	go func() { pw.CloseWithError(json.MarshalWrite(pw, body, jsonOpts)) }()
-	defer pr.Close()
+	send.JSON(req, body, jsonOpts)
+	defer req.Body.Close()
 
 	rsp, ia, err := c.do(req)
 	if err != nil {
