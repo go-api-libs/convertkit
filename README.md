@@ -90,3 +90,9 @@ func main() {
 	fmt.Println(res.Broadcast.ID)
 }
 ```
+
+## Additional Information
+
+- [**Roadmap**](docs/roadmap.md): what is planned and not yet done.
+- [**API documentation**](https://developers.kit.com/v3): The official API documentation.
+- [**OpenAPI Specification**](./api/openapi.json): The OpenAPI 3.1.0 specification.
