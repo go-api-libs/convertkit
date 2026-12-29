@@ -121,8 +121,8 @@ func (c *Client) ListSubscribers(ctx context.Context, params *ListSubscribersPar
 	if params != nil {
 		q := make(url.Values, 1)
 
-		if params.Page != 0 {
-			q["page"] = []string{strconv.Itoa(params.Page)}
+		if params.Page != nil {
+			q["page"] = []string{strconv.Itoa(*params.Page)}
 		}
 
 		u.RawQuery = q.Encode()

@@ -40,7 +40,7 @@ func TestFake_Unimplemented(t *testing.T) {
 	}
 
 	t.Run("ListSubscribers", func(t *testing.T) {
-		_, err := c.ListSubscribers(t.Context(), &ListSubscribersParams{Page: 1})
+		_, err := c.ListSubscribers(t.Context(), &ListSubscribersParams{Page: new(1)})
 		if e, ok := errors.AsType[*api.Error](err); !ok || e.StatusCode() != http.StatusNotImplemented {
 			t.Fatalf("got %v, want 501 Not Implemented", err)
 		}
@@ -111,7 +111,7 @@ func TestFake_Answered(t *testing.T) {
 	}
 
 	t.Run("ListSubscribers", func(t *testing.T) {
-		if _, err := c.ListSubscribers(t.Context(), &ListSubscribersParams{Page: 1}); err != nil {
+		if _, err := c.ListSubscribers(t.Context(), &ListSubscribersParams{Page: new(1)}); err != nil {
 			t.Fatal(err)
 		}
 	})

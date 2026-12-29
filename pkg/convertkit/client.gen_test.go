@@ -1500,7 +1500,7 @@ func TestClient_Params(t *testing.T) {
 		}
 
 		_, _ = c.ListSubscribers(t.Context(), &ListSubscribersParams{
-			Page: 2,
+			Page: new(2),
 		})
 
 		if got == nil {

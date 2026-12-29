@@ -188,7 +188,7 @@ func parseListSubscribersArgs(req *http.Request) (params ListSubscribersParams, 
 			return params, fmt.Errorf("invalid page: %w", err)
 		}
 
-		params.Page = v
+		params.Page = new(v)
 	}
 	return params, nil
 }

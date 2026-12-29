@@ -31,7 +31,7 @@ var jsonOptsLenient = json.JoinOptions(jsonOpts, json.RejectUnknownMembers(false
 // ListSubscribersParams holds the query parameters for ListSubscribers.
 type ListSubscribersParams struct {
 	// The page of results, from 1.
-	Page int
+	Page *int
 }
 
 // A broadcast of the account.
