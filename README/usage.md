@@ -27,7 +27,7 @@ func main() {
 	}
 
 	for page := 1; ; page++ {
-		res, err := c.ListSubscribers(context.Background(), &convertkit.ListSubscribersParams{Page: page})
+		res, err := c.ListSubscribers(context.Background(), &convertkit.ListSubscribersParams{Page: &page})
 		if err != nil {
 			panic(err)
 		}

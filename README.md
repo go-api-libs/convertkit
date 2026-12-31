@@ -3,7 +3,11 @@
 
 [![OpenAPI](https://img.shields.io/badge/OpenAPI-3.1.0-blue)](./api/openapi.json) ![Code Coverage](https://img.shields.io/badge/coverage-88%25-green)
 
-A Go client for four endpoints of [ConvertKit's API v3](https://developers.kit.com/v3):
+<h3 align="center">Newsletter subscribers and emails in Kit, in Go</h3>
+
+A Go client for [Kit](https://kit.com), the newsletter service that used to be called ConvertKit. It lists the subscribers of an account and their tags, and writes emails to them, as drafts or for a set time.
+
+It has four calls of [version 3 of the API](https://developers.kit.com/v3):
 
 - `ListSubscribers` (`GET /v3/subscribers`): a page of the account's subscribers, 50 at most, with `page` from 1 to `total_pages`.
 - `ListSubscriberTags` (`GET /v3/subscribers/{subscriber_id}/tags`): a subscriber's tags.
@@ -43,7 +47,7 @@ func main() {
 	}
 
 	for page := 1; ; page++ {
-		res, err := c.ListSubscribers(context.Background(), &convertkit.ListSubscribersParams{Page: page})
+		res, err := c.ListSubscribers(context.Background(), &convertkit.ListSubscribersParams{Page: &page})
 		if err != nil {
 			panic(err)
 		}

@@ -1,5 +1,5 @@
 {
-	"description": "Go library for the ConvertKit API. An account's subscribers and their tags, and its broadcasts: create and schedule one, or change it.",
+	"description": "Go library for the API of Kit, formerly ConvertKit: list the subscribers of a newsletter and their tags, and write or schedule emails.",
 	"topics": [
 		"api",
 		"api-client",
@@ -15,6 +15,7 @@
 	"coverage": 88.6,
 	"devtoolVersion": "v0.0.0-20261229190914-d86fc817d2cb",
 	"kind": "apilib",
+	"reviewed": "2026-12-30T22:51:02Z",
 	"private": true,
 	"tools": {
 		"golangci-lint": "v2.16.0",
