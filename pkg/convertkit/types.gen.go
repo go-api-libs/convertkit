@@ -28,6 +28,11 @@ var jsonOpts = json.JoinOptions(
 // decoding failed.
 var jsonOptsLenient = json.JoinOptions(jsonOpts, json.RejectUnknownMembers(false))
 
+// JSONOptions are the options this package reads and writes its types with, in the forms the API uses, such as a URL
+// as a string. Pass them to json.Marshal and json.Unmarshal to read or write one of its types outside the client and
+// the server, as in a test.
+func JSONOptions() json.Options { return jsonOpts }
+
 // ListSubscribersParams holds the query parameters for ListSubscribers.
 type ListSubscribersParams struct {
 	// The page of results, from 1.
